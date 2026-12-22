@@ -1,0 +1,44 @@
+# Analyse du projet : gestion d'un centre de formation
+
+## 1. Modèle de données
+
+Chaque modèle est enregistré dans sa propre collection MongoDB. `_id` est la
+clé primaire. Les champs `ObjectId` sont des références vers d'autres modèles.
+
+| Entité | Champs principaux | Relations |
+|---|---|---|
+| Category | `_id`, `name` (unique), `description` | Une catégorie possède plusieurs cours. |
+| Course | `_id`, `title`, `category`, `instructor` (optionnel), `durationHours`, `status` | Un cours appartient à une catégorie et peut avoir des horaires et des inscriptions. |
+| Instructor | `_id`, `firstName`, `lastName`, `email` (unique), `phone` | Un instructeur peut enseigner plusieurs cours et horaires. |
+| Student | `_id`, `firstName`, `lastName`, `email` (unique), `phone`, `status` | Un étudiant peut avoir plusieurs inscriptions. |
+| Enrollment | `_id`, `student`, `course`, `status`, `grade` | Relie un étudiant à un cours. Le couple étudiant-cours est unique. |
+| Classroom | `_id`, `name` (unique), `capacity`, `location` | Une salle peut accueillir plusieurs horaires à des moments différents. |
+| Schedule | `_id`, `course`, `classroom`, `instructor`, `startAt`, `endAt` | Chaque horaire concerne un cours, une salle et un instructeur. |
+
+`endAt` doit être postérieur à `startAt`. Deux horaires ne peuvent pas se
+chevaucher pour la même salle ou le même instructeur.
+
+## 2. Diagramme
+
+Le diagramme des relations est dans `analysis.svg`.
+
+## 3. API disponible
+
+Toutes les routes commencent par `/api`. Pour chaque collection, l'API
+permet de lister (`GET`), créer (`POST`), lire par identifiant (`GET /:id`),
+modifier (`PATCH /:id`) et supprimer (`DELETE /:id`).
+
+Collections : `categories`, `courses`, `instructors`, `students`,
+`enrollments`, `classrooms` et `schedules`.
+
+Les références doivent exister avant la création. Une ressource utilisée par
+un cours, une inscription ou un horaire ne peut pas être supprimée. Les
+erreurs de validation renvoient le code HTTP 400, les ressources absentes 404
+et les doublons ou conflits 409.
+
+## 4. Démarrage
+
+Configurer `PORT` et `MONGO_URI` dans le fichier `.env`, démarrer MongoDB,
+puis lancer `npm run dev`. L'application charge le fichier `.env` au démarrage.
+Pour activer le redémarrage automatique avec Node.js, lancer
+`node --watch main.js`.
